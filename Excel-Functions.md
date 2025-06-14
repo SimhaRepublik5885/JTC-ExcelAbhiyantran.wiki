@@ -28,11 +28,11 @@ XLOOKUP	 | 	Use it to find things in a table or range by row. <br/> Example... l
 
 | FUNCTION | DESCRIPTION | SYNTAX
 |-----|-----|-----|
-SUMIF	 | 	Use it to sum the values in a range that meet criteria that is specified.	 | 	=SUMIF(range, criteria, [sum_range])
-SUMIFS	 | 	Add cells that meet multiple condition.	 | 	=SUMIFS(sum_range, criteria_range1, criteria1, [criteria_range2, criteria2], ...)
 SUM	 | 	Adds values like individual values or cell references or ranges or a mix of all these.	 | 	=SUM(number1,[number2],...)
 AVERAGE	 | 	Returns the average (arithmetic mean) of the arguments.	 | 	=AVERAGE(number1, [number2], ...)
 ROUND	 | 	Rounds a number to a specified number of digits.	 | 	=ROUND(number, num_digits)
+SUMIF	 | 	Use it to sum the values in a range that meet criteria that is specified.	 | 	=SUMIF(range, criteria, [sum_range])
+SUMIFS	 | 	Add cells that meet multiple condition.	 | 	=SUMIFS(sum_range, criteria_range1, criteria1, [criteria_range2, criteria2], ...)
 </details>
 
 <details>
