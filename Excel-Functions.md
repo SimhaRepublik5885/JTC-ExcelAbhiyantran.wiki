@@ -1,7 +1,7 @@
 <details>
 <summary>Logical Functions</summary>
 
-| FUNCTION | DESCRIPTION | SYNTAX
+| FUNCTION | DESCRIPTION | SYNTAX |
 |-----|-----|-----|
 IF	 | 	Use it to make logical comparisons between a value & what is expected. So an IF statement can have 2 results. The first result is if the comparison is TRUE, the second if the comparison is FALSE. <br/> **TIP**: If you are going to use text in formulas, you need to wrap the text in quotes (e.g. “Text”). The only exception to that is using TRUE or FALSE, which Excel automatically understands.	 | 	=IF(logical_test, value_if_true, [value_if_false])
 OR	 | 	Returns TRUE if any argument is TRUE.	 | 	=OR(logical1, [logical2], ...)
@@ -13,7 +13,7 @@ LAMBDA	 | 	Use it to create custom, reusable functions & call them by a friendly
 <details>
 <summary>Reference Functions</summary>
 
-| FUNCTION | DESCRIPTION | SYNTAX
+| FUNCTION | DESCRIPTION | SYNTAX |
 |-----|-----|-----|
 INDEX	 | 	Returns the value of an element in a table or an array, selected by the row & column number indexes. Use the array form if the first argument to INDEX is an array constant.	 | 	=INDEX(array, row_num, [column_num])
 MATCH	 | 	Searches for a specified item in a range of cells & then returns the relative position of that item in the range. <br/> Example... if the range A1:A3 contains the values 5, 25, and 38, then the formula =MATCH(25,A1:A3,0) returns the number 2, because 25 is the second item in the range.	 | 	=MATCH(lookup_value, lookup_array, [match_type])
@@ -26,7 +26,7 @@ XLOOKUP	 | 	Use it to find things in a table or range by row. <br/> Example... l
 <details>
 <summary>Mathematical & Trigonometry Functions</summary>
 
-| FUNCTION | DESCRIPTION | SYNTAX
+| FUNCTION | DESCRIPTION | SYNTAX |
 |-----|-----|-----|
 SUM	 | 	Adds values like individual values or cell references or ranges or a mix of all these.	 | 	=SUM(number1,[number2],...)
 AVERAGE	 | 	Returns the average (arithmetic mean) of the arguments.	 | 	=AVERAGE(number1, [number2], ...)
@@ -38,7 +38,7 @@ SUMIFS	 | 	Add cells that meet multiple condition.	 | 	=SUMIFS(sum_range, criter
 <details>
 <summary>Statistical Functions</summary>
 
-| FUNCTION | DESCRIPTION | SYNTAX
+| FUNCTION | DESCRIPTION | SYNTAX |
 |-----|-----|-----|
 COUNT	 | 	Count the number of cells that contain numbers & counts numbers within the list of arguments. Use it to get the number of entries in a number field that is in a range or array of numbers. 	 | 	=COUNT(value1, [value2], ...)
 COUNTA	 | 	Count the number of cells that are not empty in a range.	 | 	=COUNTA(value1, [value2], ...)
@@ -55,7 +55,7 @@ AVERAGEIFS	 | 	Returns the average (arithmetic mean) of all cells that meet mult
 <details>
 <summary>Text Functions</summary>
 
-| FUNCTION | DESCRIPTION | SYNTAX
+| FUNCTION | DESCRIPTION | SYNTAX |
 |-----|-----|-----|
 TEXT	 | 	Lets you change the way a number appears by applying formatting to it with format codes. It's useful in situations where you want to display numbers in a more readable format or you want to combine numbers with text or symbols. In its simplest form, the TEXT function says: <br/> =TEXT(Value you want to format, ""Format code you want to apply"")	 | 	=TEXT(value, format_text)
 LEFT	 | 	Returns the first character or characters in a text string based on the number of characters specified.	 | 	=LEFT(text, [num_chars])
