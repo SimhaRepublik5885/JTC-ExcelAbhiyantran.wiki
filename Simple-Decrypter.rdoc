@@ -1,0 +1,282 @@
+Sub JTCCardDecrypter()
+
+    Dim dataWS As Worksheet
+    Dim dataWB As Workbook
+    Dim logWS As Worksheet
+    Dim sumWS As Worksheet
+    Dim targetRange As Range
+    
+    Dim lastRow As Long
+    Dim outputCol As Long
+    Dim logRow As Long
+    
+    Dim total As Long
+    Dim okCount As Long
+    Dim errCount As Long
+    
+    Dim i As Long, j As Long
+    
+    Dim card As String
+    Dim ch As String
+    Dim result As String
+    Dim errorMsg As String
+    
+    Dim valid As Boolean
+    
+    Dim dataArr As Variant
+    Dim resultArr() As Variant
+
+'====================================================
+' Performance Boost
+'====================================================
+    Application.ScreenUpdating = False
+    Application.Calculation = xlCalculationManual
+
+'====================================================
+' Select Source Sheet
+'====================================================
+    On Error Resume Next
+    Set targetRange = Application.InputBox( _
+        Prompt:="Select the cell containing the card numbers (probably column A)...", _
+        Title:="Select Data Sheet", _
+        Type:=8)
+    On Error GoTo 0
+
+    If targetRange Is Nothing Then
+        MsgBox "No sheet selected. Program terminated!", vbExclamation
+        Exit Sub
+    End If
+
+    Set dataWS = targetRange.Worksheet
+    Set dataWB = dataWS.Parent
+
+'====================================================
+' Determine Data Range
+'====================================================
+    lastRow = dataWS.Cells(dataWS.Rows.Count, "A").End(xlUp).Row
+    total = lastRow - 1
+
+'====================================================
+' Output Column
+'====================================================
+    outputCol = dataWS.Cells(1, dataWS.Columns.Count).End(xlToLeft).Column + 1
+    
+    dataWS.Cells(1, outputCol).Value = "DECRYPTED CARD NUMBER"
+    dataWS.Columns(outputCol).NumberFormat = "@"
+
+'====================================================
+' Load Data Into Array
+'====================================================
+    dataArr = dataWS.Range("A2:A" & lastRow).Value
+    ReDim resultArr(1 To UBound(dataArr, 1), 1 To 1)
+
+'====================================================
+' Generate Error Log
+'====================================================
+    On Error Resume Next
+    Set logWS = dataWB.Sheets("Error Log")
+    On Error GoTo 0
+
+    If logWS Is Nothing Then
+        Set logWS = dataWB.Sheets.Add(After:=dataWB.Sheets(dataWB.Sheets.Count))
+        logWS.Name = "Error Log"
+    Else
+        logWS.Cells.Clear
+    End If
+
+    logWS.Range("A1:D1").Value = Array("RECORD #", "ORIGINAL VALUE", "ERROR", "TIMESTAMP")
+    logRow = 2
+
+'====================================================
+' Process Cards
+'====================================================
+    For i = 1 To UBound(dataArr, 1)
+
+        card = Trim(dataArr(i, 1))
+        valid = True
+        errorMsg = ""
+
+        Application.StatusBar = "Processing " & i & " of " & total & _
+        " (" & Format(i / total, "0%") & ")"
+
+'-------------------------
+' Validation 1: Check Length
+'-------------------------
+        If Len(card) <> 16 Then
+            valid = False
+            errorMsg = errorMsg & "Invalid char len (must be 16). "
+        End If
+
+'-------------------------
+' Validation 2: Check Allowed Characters
+'-------------------------
+        For j = 1 To Len(card)
+
+            ch = Mid(card, j, 1)
+
+            If Not (ch Like "[0-9]" Or ch Like "[A-Fa-f]") Then
+                valid = False
+                errorMsg = errorMsg & "Invalid char: " & ch & ". "
+            End If
+
+        Next j
+
+'====================================================
+' Handle Errors
+'====================================================
+        If Not valid Then
+
+            errCount = errCount + 1
+            dataWS.Rows(i + 1).Interior.Color = RGB(255, 200, 200) 'Light Red
+
+            logWS.Cells(logRow, 1).Value = i + 1
+            logWS.Cells(logRow, 2).Value = card
+            logWS.Cells(logRow, 3).Value = Trim(errorMsg)
+            logWS.Cells(logRow, 4).Value = Now
+
+            logRow = logRow + 1
+
+        Else
+
+'====================================================
+' Decryption Logic
+'====================================================
+            result = ""
+
+            For j = 1 To 16
+
+                ch = UCase(Mid(card, j, 1))
+
+                Select Case ch
+                    Case "A": result = result & "1"
+                    Case "B": result = result & "2"
+                    Case "C": result = result & "3"
+                    Case "D": result = result & "4"
+                    Case "E": result = result & "5"
+                    Case "F": result = result & "6"
+                    Case Else: result = result & ch
+                End Select
+
+            Next j
+
+            resultArr(i, 1) = "'" & result
+            okCount = okCount + 1
+
+        End If
+
+    Next i
+
+'====================================================
+' Write Results Back
+'====================================================
+    dataWS.Range(dataWS.Cells(2, outputCol), _
+    dataWS.Cells(lastRow, outputCol)).Value = resultArr
+
+'====================================================
+' Generate Summary Report
+'====================================================
+    On Error Resume Next
+    Set sumWS = dataWB.Sheets("Summary Report")
+    On Error GoTo 0
+
+    If sumWS Is Nothing Then
+        Set sumWS = dataWB.Sheets.Add(After:=dataWB.Sheets(dataWB.Sheets.Count))
+        sumWS.Name = "Summary Report"
+    Else
+        sumWS.Cells.Clear
+    End If
+
+    sumWS.Range("A1:B1").Value = Array("Item", "Value")
+    sumWS.Range("A2").Value = "Total Number of Rows"
+    sumWS.Range("B2").Value = total
+    sumWS.Range("A3").Value = "Rows Successfully Processed"
+    sumWS.Range("B3").Value = okCount
+    sumWS.Range("A4").Value = "Errors Found"
+    sumWS.Range("B4").Value = errCount
+    sumWS.Range("A5").Value = "Timestamp"
+    sumWS.Range("B5").Value = Now
+
+'====================================================
+' Summary Report Formatting
+'====================================================
+    With sumWS
+
+        .Range("A1:B1").Font.Bold = True
+        .Range("A1:B1").Interior.Color = RGB(0, 128, 0) 'Green
+        .Range("A1:B1").Font.Color = RGB(255, 255, 255) 'White
+
+        .Range("A2:A5").Font.Bold = True
+        .Range("A2:B5").Interior.Color = RGB(220, 245, 220) 'Light Green
+
+        .Range("A1:B5").Borders.LineStyle = xlContinuous
+        .Columns("A:B").AutoFit
+
+    End With
+
+'====================================================
+' Error Log Formatting
+'====================================================
+    With logWS
+
+        Dim lastErrRow As Long
+        lastErrRow = .Cells(.Rows.Count, "A").End(xlUp).Row
+
+        .Range("A1:D1").Font.Bold = True
+        .Range("A1:D1").Interior.Color = RGB(200, 0, 0) 'Deep Red
+        .Range("A1:D1").Font.Color = RGB(255, 255, 255) 'White
+
+        .Range("A2:D" & lastErrRow).Interior.Color = RGB(255, 230, 230) 'Soft Red
+        .Range("A1:D" & lastErrRow).Borders.LineStyle = xlContinuous
+
+        .Columns("A:D").AutoFit
+
+    End With
+
+'====================================================
+' Control Panel Update
+'====================================================
+    With ThisWorkbook.Sheets("Control Panel")
+
+        .Range("B10").Value = Now
+        .Range("B11").Value = dataWB.Name
+        .Range("B12").Value = dataWS.Name
+        .Range("B13").Value = total
+        .Range("B14").Value = okCount
+
+        .Range("A10:A15").Font.Bold = True
+        .Range("A10:A15").Interior.Color = RGB(253, 218, 13) 'Cadmium Yellow
+
+        .Range("B10:B14").Interior.Color = RGB(255, 255, 143) 'Canary Yellow
+        .Range("A10:B15").Borders.LineStyle = xlContinuous
+
+        If errCount = 0 Then
+            .Range("B15").Value = "SUCCESS!"
+            .Range("B15").Interior.Color = RGB(57, 255, 20) 'Neon Green
+            .Range("B15").Font.Color = RGB(0, 0, 0) 'Black
+        Else
+            .Range("B15").Value = "ERROR FOUND!"
+            .Range("B15").Interior.Color = RGB(255, 7, 58) 'Neon Red
+            .Range("B15").Font.Color = RGB(255, 255, 255) 'White
+        End If
+
+    End With
+
+'====================================================
+' Restore Excel Settings
+'====================================================
+    Application.ScreenUpdating = True
+    Application.Calculation = xlCalculationAutomatic
+    Application.StatusBar = False
+
+'====================================================
+' Completion Message
+'====================================================
+    MsgBox "Decryption Complete! Check the source file for decrypted data, log & summary." _
+    & vbCrLf & "Thank you!", vbInformation
+
+End Sub
+
+'====================================================
+' Thank You & Happy Coding!
+' SimhaRepublik5885
+'====================================================
