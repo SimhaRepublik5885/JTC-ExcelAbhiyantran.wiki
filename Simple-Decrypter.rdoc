@@ -280,3 +280,10 @@ End Sub
 ' Thank You & Happy Coding!
 ' SimhaRepublik5885
 '====================================================
+
+Last run timestamp
+Processed workbook
+Processed worksheet
+No. of data rows available
+No. of rows processed
+Run Status
